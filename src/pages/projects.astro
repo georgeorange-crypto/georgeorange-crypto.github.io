@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../data/site';
+---
+<BaseLayout title="Projects" description="Selected engineering and research projects.">
+  <section class="inner-hero container"><span class="kicker">THE THINGS I MAKE</span><h1>Ideas into <em>projects.</em></h1><p>Experiments, prototypes, and work in progress. I care about what I can learn by building, testing, and revising.</p></section>
+  <section class="container inner-content"><div class="projects-grid">{projects.map((project) => <ProjectCard project={project} />)}</div><p class="soft-note">A project page can eventually include a problem statement, your contribution, diagrams, reproducible results, and a link to public code. These cards are initial summaries; review them before publishing.</p></section>
+</BaseLayout>

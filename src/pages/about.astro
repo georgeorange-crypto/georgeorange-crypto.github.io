@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+<BaseLayout title="About" description="About George — computer science, research, and beyond.">
+  <section class="inner-hero container"><span class="kicker">A LITTLE MORE PERSONAL</span><h1>A person, not <em>just a CV.</em></h1><p>Hi, I'm {site.name}. I study software engineering, but my interests tend to wander across much wider territory.</p></section>
+  <section class="container inner-content two-column-content"><div><span class="kicker">BACKGROUND</span><h2>Where I'm coming from</h2></div><div class="rich-copy"><p>I'm an undergraduate in Software Engineering at <strong>{site.university}</strong>. I spend a lot of time learning about AI, experimenting with computing systems, and trying to get better at research.</p><p>Outside coursework, I'm interested in philosophy, history, literature, music, languages, and how different people see the world.</p><p>I'm still figuring out what I want to specialize in, which feels like a good reason to keep exploring rather than a problem to solve too early.</p></div></section>
+  <section class="container inner-content two-column-content divider-top"><div><span class="kicker">MY NORTH STAR</span><h2>A few principles</h2></div><div class="rich-copy"><ul class="editorial-list"><li>Ask questions before choosing answers.</li><li>Test ideas against reality, not just intuition.</li><li>Build things that are useful, meaningful, or beautiful.</li><li>Stay curious about people and ideas outside my own field.</li></ul></div></section>
+  <section class="container inner-content two-column-content divider-top"><div><span class="kicker">CONNECT</span><h2>Say hello</h2></div><div class="rich-copy"><p>Interesting research idea, open-source project, book, or conversation? Feel free to reach out.</p><div class="contact-links">{site.email ? <a href={`mailto:${site.email}`}>Email ↗</a> : <span>Add a public email in <code>src/data/site.ts</code></span>}{site.github && <a href={site.github}>GitHub ↗</a>}{site.cv && <a href={site.cv}>CV ↗</a>}</div></div></section>
+</BaseLayout>

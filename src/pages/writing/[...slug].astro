@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({data}) => !data.draft);
+  return posts.map(post => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const fmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year:'numeric', timeZone:'UTC' });
+---
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="article-page container"><a href="/writing/" class="back-link">← All writing</a><div class="kicker">{post.data.category} / {fmt.format(post.data.date)}</div><h1>{post.data.title}</h1><p class="article-description">{post.data.description}</p><div class="article-rule"></div><div class="prose"><Content /></div><div class="article-rule"></div><a class="text-arrow" href="/writing/">← Back to writing</a></article>
+</BaseLayout>

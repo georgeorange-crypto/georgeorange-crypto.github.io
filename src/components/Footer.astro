@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site';
+---
+<footer class="site-footer container">
+  <div><div class="footer-heading">Still curious?</div><p>The best conversations usually start with a question.</p></div>
+  <div class="footer-links">
+    {site.email && <a href={`mailto:${site.email}`}>Email ↗</a>}
+    {site.github && <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+    {site.scholar && <a href={site.scholar} target="_blank" rel="noopener noreferrer">Scholar ↗</a>}
+    <a href="/about/">More about me ↗</a>
+  </div>
+  <div class="footer-bottom"><span>© {new Date().getFullYear()} {site.name}. Made with curiosity.</span><span>Built with Astro · Hosted on GitHub Pages</span></div>
+</footer>
