@@ -1,4 +1,4 @@
-# George's Personal Website
+# Chen Zicong's Personal Website
 
 A modern, lightweight personal website for **research, engineering, writing, and life**. Built with Astro and designed for free deployment on GitHub Pages.
 

@@ -1,7 +1,7 @@
 /** Edit this file first. Empty URLs are intentionally hidden, not fake personal links. */
 export const site = {
-  name: 'George', // Replace with your preferred public-facing name
-  initials: 'G.',
+  name: 'Chen Zicong',
+  initials: 'C.Z.',
   tagline: 'Curious about intelligence, technology, and what makes us human.',
   role: 'Undergraduate in Software Engineering',
   university: 'Beijing Jiaotong University',
