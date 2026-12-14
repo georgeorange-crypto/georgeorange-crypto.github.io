@@ -1,44 +1,66 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
 import { site } from '../data/site';
-const { title = '', description = site.tagline } = Astro.props;
-const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — Research, Engineering & Life`;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
+import { edition } from '../data/edition';
+const { zh, t, path, other } = edition(Astro.url);
+const { title = '', description = t(site.tagline, '对智能、技术与何以为人保持好奇。') } = Astro.props;
+const pageTitle = title
+  ? title + ' — ' + t(site.name, '陈子聪')
+  : t(site.name + ' — Research, engineering & the arts', '陈子聪 — 研究、工程与艺术');
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const translated = !path.startsWith('/writing/') || path === '/writing/';
 ---
+
 <!doctype html>
-<html lang="en">
+<html lang={zh ? 'zh-Hans' : 'en'}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7f5f0" />
+    <meta name="author" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/art/mountains.webp', canonical)} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={translated ? 'website' : 'article'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
+    {
+      translated && (
+        <>
+          <link rel="alternate" hreflang={t('en', 'zh-Hans')} href={canonical} />
+          <link rel="alternate" hreflang={t('zh-Hans', 'en')} href={new URL(other, canonical)} />
+        </>
+      )
+    }
+    <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
     <title>{pageTitle}</title>
+    <ClientRouter />
     <script is:inline>
-      try {
-        const saved = localStorage.getItem('theme');
-        document.documentElement.dataset.theme = saved || 'light';
-      } catch (_) {}
+      function applyEditionTheme() {
+        document.documentElement.classList.add('js');
+        try {
+          document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light';
+        } catch {}
+      }
+      applyEditionTheme();
+      document.addEventListener('astro:after-swap', applyEditionTheme);
     </script>
   </head>
-  <body>
-    <div class="page-shell">
-      <Header />
-      <main id="main-content"><slot /></main>
-      <Footer />
-    </div>
+  <body class:list={{ home: path === '/' }}>
+    <a href="#main-content" class="skip">{t('Skip to content', '跳至正文')}</a>
+    <audio id="soundtrack" preload="none" transition:persist="score"></audio>
+    <Header />
+    <main id="main-content"><slot /></main>
+    <Footer />
     <script>
-      const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-      toggle?.addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('theme', next); } catch (_) {}
-        toggle.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-      });
+      import { mount } from '../scripts/controls';
+      document.addEventListener('astro:page-load', mount);
     </script>
   </body>
 </html>

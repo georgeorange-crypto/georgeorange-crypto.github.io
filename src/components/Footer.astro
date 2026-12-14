@@ -1,13 +1,43 @@
 ---
 import { site } from '../data/site';
+import { edition } from '../data/edition';
+import Icon from './Icon.astro';
+const { t, link } = edition(Astro.url);
 ---
-<footer class="site-footer container">
-  <div><div class="footer-heading">Still curious?</div><p>The best conversations usually start with a question.</p></div>
-  <div class="footer-links">
-    {site.email && <a href={`mailto:${site.email}`}>Email ↗</a>}
-    {site.github && <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
-    {site.scholar && <a href={site.scholar} target="_blank" rel="noopener noreferrer">Scholar ↗</a>}
-    <a href="/about/">More about me ↗</a>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <h2>{t('Still curious?', '还有疑问？')}</h2>
+      <p>{t('The best conversations usually start with a question.', '好的对话，常从一个问题开始。')}</p>
+    </div>
+    <div class="links">
+      {
+        site.email && (
+          <a href={'mailto:' + site.email}>
+            Email <Icon name="diagonal" size={15} />
+          </a>
+        )
+      }
+      {
+        site.github && (
+          <a href={site.github}>
+            GitHub <Icon name="diagonal" size={15} />
+          </a>
+        )
+      }
+      {
+        site.scholar && (
+          <a href={site.scholar}>
+            Scholar <Icon name="diagonal" size={15} />
+          </a>
+        )
+      }
+      <a href={link('about')}>{t('About me', '关于我')} <Icon name="right" size={16} /></a>
+    </div>
+    <div class="colophon">
+      <span>© {new Date().getFullYear()} {t(site.name, '陈子聪')}</span><span>Astro · GitHub Pages</span>
+      <a href="#top">{t('Back to top', '回到顶部')} <Icon name="up" size={15} /></a>
+    </div>
   </div>
-  <div class="footer-bottom"><span>© {new Date().getFullYear()} {site.name}. Made with curiosity.</span><span>Built with Astro · Hosted on GitHub Pages</span></div>
 </footer>

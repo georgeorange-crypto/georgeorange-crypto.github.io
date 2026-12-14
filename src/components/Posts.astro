@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import { edition } from '../data/edition';
+import Icon from './Icon.astro';
+const { t } = edition(Astro.url);
+const { compact = false } = Astro.props;
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => +b.data.date - +a.data.date,
+);
+const fmt = new Intl.DateTimeFormat(t('en-US', 'zh-CN'), {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+{
+  (posts.length > 0 || !compact) && (
+    <div class="posts">
+      {posts.slice(0, compact ? 2 : undefined).map(({ id, data }) => (
+        <a href={'/writing/' + id + '/'}>
+          <span class="kicker">{data.category}</span>
+          <div>
+            <h3>{data.title}</h3>
+            <p>{data.description}</p>
+          </div>
+          <time datetime={data.date.toISOString()}>{fmt.format(data.date)}</time>
+          <Icon name="right" />
+        </a>
+      ))}
+      {!posts.length && <p>{t('No public essays yet.', '暂无公开文章。')}</p>}
+    </div>
+  )
+}

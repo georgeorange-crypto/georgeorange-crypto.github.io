@@ -1,10 +1,5 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-const posts = (await getCollection('blog', ({data}) => !data.draft)).sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
-const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', day:'numeric', year:'numeric', timeZone:'UTC' });
+import Inside from '../../views/Inside.astro';
 ---
-<BaseLayout title="Writing" description="Technical notes, research reflections and personal essays.">
-  <section class="inner-hero container"><span class="kicker">A PUBLIC NOTEBOOK</span><h1>Notes along <em>the way.</em></h1><p>Technical deep dives, paper notes, reading reflections, and ideas I want to think about a little longer.</p></section>
-  <section class="container inner-content"><div class="writing-list">{posts.map(post => <a class="writing-item" href={`/writing/${post.id}/`}><span class="writing-category">{post.data.category}</span><div><h3>{post.data.title}</h3><p>{post.data.description}</p></div><span class="writing-date">{fmt.format(post.data.date)} ↗</span></a>)}</div>{posts.length===0 && <p>No public essays yet. A blank notebook is a good place to start.</p>}</section>
-</BaseLayout>
+
+<Inside />

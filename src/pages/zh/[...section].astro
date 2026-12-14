@@ -1,0 +1,10 @@
+---
+import Home from '../../views/Home.astro';
+import Inside from '../../views/Inside.astro';
+import { pages } from '../../data/edition';
+export function getStaticPaths() {
+  return pages.map(({ slug }) => ({ params: { section: slug || undefined } }));
+}
+---
+
+{Astro.params.section ? <Inside /> : <Home />}

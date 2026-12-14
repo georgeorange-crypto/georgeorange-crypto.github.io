@@ -1,9 +1,4 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
+import Inside from '../views/Inside.astro';
 ---
-<BaseLayout title="Now" description={`What ${site.name} is exploring recently.`}>
-  <section class="inner-hero container"><span class="kicker">A SNAPSHOT IN TIME</span><h1>What I'm doing <em>now.</em></h1><p>A small, deliberately unfinished page. Update it whenever your priorities change.</p><div class="date-pill">Last edited · November 2026</div></section>
-  <section class="container inner-content now-grid"><article class="now-card"><span>01 / LEARNING</span><h2>Research, one experiment at a time.</h2><p>Improving my ability to turn vague ideas into testable questions and careful measurements.</p></article><article class="now-card"><span>02 / BUILDING</span><h2>Better tools, stronger foundations.</h2><p>Practicing with open-source software, Linux, GPU computing, and real systems.</p></article><article class="now-card"><span>03 / READING</span><h2>Outside my comfort zone.</h2><p>Making time for philosophy, literature, history, and scientific ideas beyond my courses.</p></article><article class="now-card"><span>04 / LOOKING AHEAD</span><h2>New environments, new people.</h2><p>Learning about research groups, opportunities, and communities where I can grow.</p></article></section>
-  <div class="container"><p class="soft-note">This is a starter snapshot, not an automatic activity feed. Keep only details you're comfortable sharing publicly.</p></div>
-</BaseLayout>
+<Inside/>

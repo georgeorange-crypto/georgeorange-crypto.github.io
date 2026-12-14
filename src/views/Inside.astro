@@ -1,0 +1,252 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { edition, pages } from '../data/edition';
+import Listening from '../components/Listening.astro';
+import Projects from '../components/Projects.astro';
+import Queue from '../components/Queue.astro';
+import Posts from '../components/Posts.astro';
+import Icon from '../components/Icon.astro';
+const { t, link, path } = edition(Astro.url);
+const slug = path.split('/')[1];
+const current = pages.find((p) => p.slug === slug)!;
+const introductions = {
+  research: [
+    t('Questions before answers', '从问题出发'),
+    t(
+      'My interests are still evolving. I’m drawn to questions at the intersection of learning, intelligent behavior, and the systems that make new ideas practical.',
+      '我的兴趣仍在发展。我关注学习、智能行为，以及让新想法得以实现的计算机系统。',
+    ),
+  ],
+  projects: [
+    t('Work in progress', '探索中的项目'),
+    t(
+      'Experiments, prototypes, and work in progress. I care about what I can learn by building, testing, and revising.',
+      '这里收录实验、原型和仍在探索的项目。我关心的是，在构建、测试与修改中能学到什么。',
+    ),
+  ],
+  writing: [
+    t('A public notebook', '公开笔记本'),
+    t(
+      'Technical deep dives, paper notes, reading reflections, and ideas I want to think about a little longer.',
+      '技术探索、论文笔记、阅读随想，以及那些值得多想一会儿的问题。',
+    ),
+  ],
+  about: [
+    t('About me', '关于我'),
+    t(
+      'Hi, I’m Chen Zicong. I study software engineering, but my interests tend to wander across much wider territory.',
+      '你好，我是陈子聪。我的专业是软件工程，兴趣却常常延伸到更远的地方。',
+    ),
+  ],
+  now: [
+    t('Snapshot · November 2026', '近况 · 2026 年 11 月'),
+    t(
+      'A snapshot of what I was learning, building, and reading in November 2026.',
+      '记录我在 2026 年 11 月的学习、实践和阅读。',
+    ),
+  ],
+};
+const [eyebrow, description] = introductions[slug as keyof typeof introductions];
+const title = t(current.en, current.zh);
+const focus = [
+  [
+    t('Learning', '学习'),
+    t('Research, one experiment at a time.', '从一个个实验开始。'),
+    t(
+      'Improving my ability to turn vague ideas into testable questions and careful measurements.',
+      '练习把模糊的想法转化为可以检验的问题和严谨的测量。',
+    ),
+  ],
+  [
+    t('Building', '实践'),
+    t('Better tools, stronger foundations.', '磨练工具，打好基础。'),
+    t(
+      'Practicing with open-source software, Linux, GPU computing, and real systems.',
+      '通过开源软件、Linux、GPU 计算和真实系统进行实践。',
+    ),
+  ],
+  [
+    t('Reading', '阅读'),
+    t('Outside my comfort zone.', '走出熟悉的领域。'),
+    t(
+      'Making time for philosophy, literature, history, and scientific ideas beyond my courses.',
+      '在课程之外，给哲学、文学、历史与科学思想留出时间。',
+    ),
+  ],
+  [
+    t('Looking ahead', '展望'),
+    t('New environments, new people.', '新的环境，新的人。'),
+    t(
+      'Learning about research groups, opportunities, and communities where I can grow.',
+      '了解能让我成长的研究团队、机会和社群。',
+    ),
+  ],
+];
+const next = { research: 2, projects: 1, about: 5, now: 3, writing: 4 };
+const following = pages[next[slug as keyof typeof next]];
+const image =
+  slug === 'research' || slug === 'now' ? 'mountains' : slug === 'projects' ? 'tides' : 'garden';
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="inner">
+    <section class="page-head">
+      <img src={'/art/' + image + '.webp'} alt="" />
+      <div class="wrap">
+        <span class="kicker">{eyebrow}</span>
+        <h1>{slug === 'about' ? t(site.name, '陈子聪') : title}</h1>
+        <p>{description}</p>
+      </div>
+    </section>
+    <div class="wrap">
+      {slug === 'projects' && <Projects />}
+      {
+        slug === 'now' &&
+          focus.map(([label, heading, copy]) => (
+            <section class="entry split">
+              <span class="kicker">{label}</span>
+              <div>
+                <>
+                  <h2>{heading}</h2>
+                  <p>{copy}</p>
+                </>
+              </div>
+            </section>
+          ))
+      }
+      {
+        slug === 'research' && (
+          <>
+            <section class="entry split">
+              <h2>{t('Open questions', '正在思考')}</h2>
+              <div>
+                <h3>{t('Artificial intelligence & learning', '人工智能与学习')}</h3>
+                <p>
+                  {t(
+                    'How can agents learn, reason, make decisions, and adapt as the world changes? I am especially curious about the gap between benchmarks and genuinely useful intelligence.',
+                    '环境变化时，智能体如何学习、推理、决策和适应？我尤其好奇基准成绩与真正有用的智能之间的距离。',
+                  )}
+                </p>
+                <h3>{t('Systems for intelligent computation', '智能计算系统')}</h3>
+                <p>
+                  {t(
+                    'What does it take to make powerful AI systems efficient, dependable, and accessible? I enjoy getting close to real machines and measuring what actually happens.',
+                    '怎样才能让强大的人工智能系统高效、可靠且易于使用？我喜欢接触真实机器，测量系统中实际发生的事情。',
+                  )}
+                </p>
+                <h3>{t('Crossing boundaries', '跨越学科')}</h3>
+                <p>
+                  {t(
+                    'I don’t believe an undergraduate has to lock in one lifetime research direction. Ideas from robotics, cognitive science, economics, or philosophy may change the questions I ask next.',
+                    '我不认为本科生就必须确定一生的研究方向。机器人学、认知科学、经济学或哲学，都可能改变我下一个想问的问题。',
+                  )}
+                </p>
+              </div>
+            </section>
+            <Queue />
+            <section class="entry split">
+              <h2>{t('Research principles', '研究理念')}</h2>
+              <p>
+                {t(
+                  'Understanding a problem matters more than collecting impressive keywords. I want to learn how to formulate hypotheses, design honest experiments, and recognize when the evidence disagrees with my intuition.',
+                  '理解问题比堆砌术语重要。我想学习如何提出假设、设计诚实的实验，并在证据与直觉相悖时察觉这一点。',
+                )}
+              </p>
+            </section>
+          </>
+        )
+      }
+      {
+        slug === 'about' && (
+          <>
+            <section class="entry split">
+              <h2>{t('Background', '背景')}</h2>
+              <div>
+                <p>
+                  {t(
+                    'I’m an undergraduate in Software Engineering at ' +
+                      site.university +
+                      '. I spend a lot of time learning about AI, experimenting with computing systems, and trying to get better at research.',
+                    '我是北京交通大学软件工程专业的本科生。我花了许多时间学习人工智能、做计算机系统实验，并尝试提升研究能力。',
+                  )}
+                </p>
+                <p>
+                  {t(
+                    'Outside coursework, I’m interested in philosophy, history, literature, music, languages, and how different people see the world.',
+                    '在课程之外，我对哲学、历史、文学、音乐、语言，以及不同的人如何看待世界感兴趣。',
+                  )}
+                </p>
+                <p>
+                  {t(
+                    'I’m still figuring out what I want to specialize in, which feels like a good reason to keep exploring rather than a problem to solve too early.',
+                    '我还在寻找自己想深入的领域。这给了我继续探索的理由，不必太早下结论。',
+                  )}
+                </p>
+              </div>
+            </section>
+            <section class="entry split">
+              <h2>{t('Other interests', '更多兴趣')}</h2>
+              <div class="subjects">
+                <p>{t('Mathematics, physics & engineering', '数学、物理与工程')}</p>
+                <p>{t('Economics, law & entrepreneurship', '经济、法律与创业')}</p>
+                <p>{t('Visual arts, languages & human civilization', '视觉艺术、语言与人类文明')}</p>
+              </div>
+            </section>
+            <section class="entry split">
+              <h2>{t('A few principles', '一些原则')}</h2>
+              <ol>
+                <li>{t('Ask questions before choosing answers.', '先提问，再选择答案。')}</li>
+                <li>
+                  {t(
+                    'Test ideas against reality, not just intuition.',
+                    '以现实检验想法，不只依赖直觉。',
+                  )}
+                </li>
+                <li>
+                  {t(
+                    'Build things that are useful, meaningful, or beautiful.',
+                    '创造有用、有意义或美好的事物。',
+                  )}
+                </li>
+                <li>
+                  {t(
+                    'Stay curious about people and ideas outside my own field.',
+                    '对自己领域之外的人与想法保持好奇。',
+                  )}
+                </li>
+              </ol>
+            </section>
+            <section class="entry split">
+              <h2>{t('Say hello', '联系我')}</h2>
+              <div>
+                <p>
+                  {t(
+                    'Interesting research idea, open-source project, book, or conversation? Feel free to reach out.',
+                    '有趣的研究想法、开源项目或一本好书？欢迎交流。',
+                  )}
+                </p>
+                <div class="links">
+                  {site.email && <a href={'mailto:' + site.email}>Email ↗</a>}
+                  {site.github && <a href={site.github}>GitHub ↗</a>}
+                  {site.cv && <a href={site.cv}>CV ↗</a>}
+                </div>
+              </div>
+            </section>
+          </>
+        )
+      }
+      {
+        slug === 'writing' && (
+          <>
+            <Posts />
+            <Listening />
+          </>
+        )
+      }
+      <a class="now-link" href={link(following.slug)}
+        >{t(following.en, following.zh)} <Icon name="right" size={28} /></a
+      >
+    </div>
+  </div>
+</BaseLayout>

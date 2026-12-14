@@ -1,0 +1,250 @@
+---
+import { edition, movements } from '../data/edition';
+import score from '../data/melody.json';
+import Icon from './Icon.astro';
+const { t, link } = edition(Astro.url);
+const { compact = false } = Astro.props;
+const notes = [
+  t(
+    'A, D, E, C. The first two notes take a beat each. The next two share the third beat, just before the melody settles on D.',
+    'A、D、E、C。前两个音各占一拍，后两个音平分第三拍，旋律随后落在 D 音上。',
+  ),
+  t(
+    'The melody comes in half a beat late. Underneath, six plucked notes climb and fall in each bar. Listen for the lower octave joining halfway through.',
+    '旋律晚半拍进入。下方每小节有六个拨弦音，先升后降。听到中段，旋律又多了低八度的回声。',
+  ),
+  t(
+    'The opening four notes stretch across two bars. The last rises from C to C sharp. Eight bars later the original phrase returns, briefly bringing back the first landscape.',
+    '开头的四个音拉长为两个小节，最后一个音从 C 升到升 C。八小节后，最初的乐句再次响起，短暂地带我们回到第一幅山水。',
+  ),
+];
+---
+
+{
+  compact ? (
+    <a class="listening-link" href={link('writing') + '#suite'}>
+      <span class="kicker">{t('Listening notes', '聆听札记')}</span>
+      <div>
+        <>
+          <h3>{t('Counterpoint', '对位')}</h3>
+          <p>
+            {t(
+              'One phrase, three landscapes. Follow the music behind this site.',
+              '一个乐句，三幅山水。听听这座网站背后的音乐。',
+            )}
+          </p>
+        </>
+      </div>
+      <svg viewBox="0 0 240 70" fill="var(--red)" aria-hidden="true">
+        {score[0].notes.slice(0, 28).map(([beat, duration, key]) => (
+          <rect x={beat * 9} y={(82 - key) * 2.6} width={duration * 9 - 1} height="3" rx="1" />
+        ))}
+      </svg>
+      <Icon name="right" size={24} />
+    </a>
+  ) : (
+    <section class="suite entry" id="suite">
+      <div class="split">
+        <div>
+          <>
+            <span class="kicker">{t('Listening notes · Site artwork', '聆听札记 · 网站作品')}</span>
+            <h2>{t('Counterpoint', '对位')}</h2>
+          </>
+        </div>
+        <p>
+          {t(
+            'Three landscapes share a short musical phrase. Listen for the same four notes as they pass from a quiet keyboard to a rolling tide and back into the stillness of a garden.',
+            '三幅山水共用一个短小的乐句。试着聆听同样的四个音，如何从沉静的键声中浮起，汇入潮汐，又归于庭园的宁静。',
+          )}
+        </p>
+      </div>
+      {movements.map((m, i) => {
+        const { bar, bars, notes: phrase } = score[i];
+        const total = bar * bars;
+        return (
+          <article class="part" data-part={i}>
+            <div>
+              <a class="movement" href={'/music/' + m.id + '.mp3'} data-select={i}>
+                <span>0{i + 1}</span>
+                {t(m.en, m.zh)}
+                <span class="play-icon">
+                  <Icon name="play" size={17} />
+                  <Icon name="pause" size={17} />
+                </span>
+              </a>
+              <p>{notes[i]}</p>
+              <div class="files">
+                <a download href={'/music/' + m.id + '.mp3'}>
+                  MP3 ↓
+                </a>
+                <a download href={'/music/' + m.id + '.mid'}>
+                  MIDI ↓
+                </a>
+              </div>
+            </div>
+            <div class="roll">
+              <svg viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true">
+                {Array.from({ length: bars + 1 }, (_, i) => (
+                  <path stroke="var(--rule)" d={'M' + (i * 600) / bars + ' 0v140'} />
+                ))}
+                {phrase.map(([beat, duration, key]) => (
+                  <rect
+                    x={(beat * 200) / bars}
+                    y={(88 - key) * 4.3}
+                    width={(duration * 200) / bars - 1}
+                    height="5"
+                    rx="1.6"
+                    fill="currentColor"
+                  />
+                ))}
+              </svg>
+              <input
+                type="range"
+                min="0"
+                step="0.1"
+                max={total}
+                value="0"
+                data-seek={i}
+                data-js
+                aria-label={t('Seek in ' + m.en, '跳转至《' + m.zh + '》中的位置')}
+              />
+              <div class="measure">
+                <span>{t('Melody · 3/4', '旋律 · 四三拍')}</span>
+                <span>
+                  {bars} {t('bars', '小节')} · ♩ = {180 / bar}
+                </span>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  )
+}
+<style>
+  .listening-link {
+    display: grid;
+    align-items: center;
+    gap: 4%;
+    grid-template-columns: 16% 1fr 22% auto;
+    padding: 34px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .listening-link h3 {
+    font-size: 36px;
+    margin-bottom: 6px;
+  }
+  .listening-link svg:first-of-type {
+    width: 100%;
+  }
+  .part {
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 37% 1fr;
+    gap: 8%;
+    align-items: center;
+    padding: 46px 0;
+  }
+  .part:last-child {
+    padding-bottom: 0;
+  }
+  .suite > .split {
+    padding-bottom: 38px;
+  }
+  .movement {
+    padding: 0 0 14px;
+    border: 0;
+    gap: 14px;
+  }
+  .part p {
+    font-size: 16px;
+    margin: 0;
+  }
+  .part .play-icon {
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: inherit;
+    border: 1px solid var(--rule);
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+  }
+  .play-icon :global(svg) {
+    margin: 0;
+  }
+  .movement[aria-current] .play-icon {
+    color: var(--paper);
+    background: var(--red);
+  }
+  .movement:not([aria-current]) .play-icon :global(svg:last-child),
+  .movement[aria-current] .play-icon :global(svg:first-child) {
+    display: none;
+  }
+  .files,
+  .measure {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--quiet);
+    margin-top: 14px;
+  }
+  .files a {
+    padding-block: 6px;
+  }
+  .roll {
+    position: relative;
+  }
+  .roll svg {
+    width: 100%;
+    height: 140px;
+    display: block;
+  }
+  .roll input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 140px;
+    margin: 0;
+    cursor: pointer;
+    appearance: none;
+    background: transparent;
+  }
+  .roll input::-moz-range-track {
+    background: transparent;
+  }
+  .roll input::-webkit-slider-thumb {
+    appearance: none;
+    height: 140px;
+    width: 2px;
+    background: var(--red);
+  }
+  .roll input::-moz-range-thumb {
+    height: 140px;
+    width: 2px;
+    background: var(--red);
+    border: 0;
+  }
+  .part.active .roll {
+    color: var(--red);
+  }
+  .measure {
+    justify-content: space-between;
+  }
+  @media (max-width: 850px) {
+    .part {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .listening-link {
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+    }
+    .listening-link div {
+      grid-column: 1;
+    }
+    .listening-link svg:first-of-type {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,168 @@
+---
+import { edition } from '../data/edition';
+const { t } = edition(Astro.url);
+const people = [
+  { id: 'A', minutes: 6 },
+  { id: 'B', minutes: 2 },
+  { id: 'C', minutes: 1 },
+];
+const policies = [
+  { name: t('Queue order', '排队顺序'), order: people },
+  { name: t('Shortest first', '短任务优先'), order: [...people].sort((a, b) => a.minutes - b.minutes) },
+];
+---
+
+<section class="entry split queue" id="queue">
+  <div>
+    <span class="kicker">{t('Thought experiment · Fictional example', '思想实验 · 虚构示例')}</span>
+    <h2>{t('Who goes first?', '谁先来？')}</h2>
+    <p>
+      {
+        t(
+          'One desk, three people. Before the desk opens, A, B and C have lined up in that order. They need six, two and one minutes of help. Nobody can interrupt a turn.',
+          '一个服务窗口，三个人。开门之前，A、B、C 依次排好队，分别需要六分钟、两分钟和一分钟的帮助。每次服务都不能中断。',
+        )
+      }
+    </p>
+  </div>
+  <div>
+    <fieldset>
+      <legend>{t('Choose a rule for the queue', '选择排队规则')}</legend>
+      {
+        policies.map(({ name }, i) => (
+          <label>
+            <input name="policy" type="radio" checked={!i} />
+            {name}
+          </label>
+        ))
+      }
+      <div class="example" aria-live="polite">
+        {
+          policies.map(({ order }, i) => {
+            const starts = order.map((_, index) =>
+              order.slice(0, index).reduce((sum, p) => sum + p.minutes, 0),
+            );
+            const average = starts.reduce((sum, n) => sum + n, 0) / order.length;
+            return (
+              <div class="rule">
+                <div class="timeline" aria-hidden="true">
+                  {order.map((p) => (
+                    <span data-person={p.id} style={'flex:' + p.minutes}>
+                      {p.id}
+                    </span>
+                  ))}
+                </div>
+                <div class="ticks" aria-hidden="true">
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <span>{i}</span>
+                  ))}
+                </div>
+                <p>
+                  {t('Minutes spent waiting', '等待时间（分钟）')} ·{' '}
+                  {order.map((p, j) => p.id + ' ' + starts[j]).join(' / ')}
+                </p>
+                <p class="mean">
+                  {t('Average wait', '平均等待')}{' '}
+                  <strong>
+                    {average.toFixed(2)} {t('min', '分钟')}
+                  </strong>
+                </p>
+                <p>
+                  {i === 0
+                    ? t(
+                        'A gets the first turn. C waits eight minutes for a single minute of help.',
+                        'A 最先得到服务。C 只需要一分钟的帮助，却等待了八分钟。',
+                      )
+                    : t(
+                        'Together, the three people save ten minutes of waiting. A, first in line, now waits three minutes. The desk still closes at minute nine.',
+                        '三个人的等待时间合计减少了十分钟。原本排在最前面的 A 却要多等三分钟。全部任务仍在第九分钟完成。',
+                      )}
+                </p>
+              </div>
+            );
+          })
+        }
+      </div>
+    </fieldset>
+    <p class="question">
+      {
+        t(
+          'If a shorter average wait breaks a promise to the first person in line, is the rule fair?',
+          '如果缩短平均等待时间意味着对排在最前面的人失约，这条规则还公平吗？',
+        )
+      }
+    </p>
+  </div>
+</section>
+<style>
+  fieldset {
+    min-width: 0;
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  legend {
+    padding: 0;
+    font-size: 17px;
+    font-weight: 550;
+  }
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    margin-right: 22px;
+    cursor: pointer;
+  }
+  input {
+    margin: 0;
+    width: 17px;
+    height: 17px;
+    accent-color: var(--red);
+  }
+  fieldset:has(label:first-of-type input:checked) .rule:last-child,
+  fieldset:has(label:last-of-type input:checked) .rule:first-child {
+    display: none;
+  }
+  .timeline {
+    display: flex;
+    height: 52px;
+    margin-top: 20px;
+    color: #fff;
+  }
+  .timeline span {
+    display: grid;
+    place-items: center;
+  }
+  [data-person='A'] {
+    background: #364d56;
+  }
+  [data-person='B'] {
+    background: #8b552c;
+  }
+  [data-person='C'] {
+    background: #aa3826;
+  }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0 22px;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .example p {
+    font-size: 16px;
+  }
+  .example .mean {
+    font: 400 29px var(--serif);
+    color: var(--ink);
+  }
+  .mean strong {
+    color: var(--red);
+    font-weight: 400;
+  }
+  .question {
+    font: italic 26px/1.4 var(--serif);
+    margin-top: 24px;
+  }
+</style>
